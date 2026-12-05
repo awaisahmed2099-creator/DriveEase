@@ -18,6 +18,7 @@ function TosmsCheckoutInner() {
   const searchParams = useSearchParams();
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState('Preparing secure checkout…');
+  const [appLink, setAppLink] = useState<string | null>(null);
 
   const knownTxnId =
     extractTxnId(searchParams.get('_ptxn')) ||
@@ -58,8 +59,12 @@ function TosmsCheckoutInner() {
           token,
           eventCallback(event) {
             if (event.name === 'checkout.completed') {
+              const link = `${returnUrl}?transactionId=${encodeURIComponent(knownTxnId)}`;
               setStatus('Payment successful. Returning to TOSMS…');
-              window.location.href = `${returnUrl}?transactionId=${encodeURIComponent(knownTxnId)}`;
+              setAppLink(link);
+              // Chrome on Android blocks app links not started by a tap, so
+              // this may do nothing; the button below always works.
+              window.location.href = link;
             }
             if (event.name === 'checkout.closed') {
               setStatus('Checkout closed. You can return to the app.');
@@ -99,6 +104,14 @@ function TosmsCheckoutInner() {
         ) : (
           <p className="text-gray-300 text-sm">{status}</p>
         )}
+        {appLink ? (
+          <a
+            href={appLink}
+            className="mt-6 inline-block w-full rounded-xl bg-orange-500 px-4 py-3 font-semibold text-white hover:bg-orange-600"
+          >
+            Return to TOSMS app
+          </a>
+        ) : null}
         <p className="text-gray-500 text-xs mt-6">
           Powered by Paddle Sandbox. Do not close this window until payment
           completes.

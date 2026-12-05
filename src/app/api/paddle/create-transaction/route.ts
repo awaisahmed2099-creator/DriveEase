@@ -54,7 +54,8 @@ async function findOrCreateCustomer(
             typeof error.detail === "string"
           ? error.detail
           : "";
-    const match = message.match(/customer of id (ctm_[a-z0-9]+)/i);
+    // Paddle: "Customer email conflicts with existing customer ID ctm_..."
+    const match = message.match(/(ctm_[a-z0-9]+)/i);
     if (match?.[1]) return match[1];
     throw error;
   }
